@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>妈妈，生日快乐 🎂</title>
+    <style>
+        :root {
+            --primary: #E63946;
+            --gold: #FFD700;
+            --peach: #FFB88C;
+            --cream: #FFF5EE;
+            --rose: #DE6262;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+            overflow: hidden;
+            background: #1a1a2e;
+            width: 100vw; height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* ===== 通用场景 ===== */
+        .scene {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            transition: opacity .9s ease;
+            pointer-events: none; opacity: 0;
+        }
+        .scene.active { pointer-events: auto; opacity: 1; }
+
+        @keyframes pulse { 0%,100% { opacity:.4; } 50% { opacity:1; } }
+        @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+        @keyframes shimmer { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+        @keyframes spin { 100% { transform:rotate(360deg); } }
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes heartbeat { 0%,100% { transform:scale(1); } 50% { transform:scale(1.15); } }
+
+        /* ===== 场景1: 欢迎首页 ===== */
+        #scene-welcome {
+            background: radial-gradient(ellipse at center, #2d1b3d 0%, #1a1a2e 60%, #0d0d1a 100%);
+            z-index: 10;
+        }
+        #scene-welcome canvas { position:absolute; top:0; left:0; width:100%; height:100%; }
+        #ribbon-canvas { z-index:1; }
+        #text-canvas { z-index:2; }
+        #fireworks-canvas { z-index:3; pointer-events:none; }
+
+        .welcome-badge {
+            position: absolute; top: 10%; z-index: 10;
+            text-align: center;
+        }
+        .welcome-badge-main {
+            font-size: 13px; letter-spacing: 8px;
+            color: rgba(255,255,255,.5);
+            font-weight: 300;
+        }
+        .welcome-badge-heart {
+            font-size: 22px; display:block; margin-top:6px;
+            animation: heartbeat 1.5s ease infinite;
+        }
+        .welcome-hint {
+            position:absolute; bottom: 80px; z-index:10;
+            color:rgba(255,255,255,.75); font-size:15px; letter-spacing:4px;
+            animation: pulse 2s infinite; cursor:pointer;
+            text-align:center;
+        }
+        .welcome-hint::before {
+            content: ''; display:block; width:1px; height:30px;
+            background:rgba(255,255,255,.3); margin:0 auto 12px;
+        }
+
+        /* ===== 场景2: 生日蛋糕 ===== */
+        #scene-cake {
+            background: radial-gradient(ellipse at 50% 40%, #2d1624 0%, #1a1018 100%);
+            z-index: 20;
+        }
+        #scene-cake canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; }
+        .cake-container { text-align:center; position:relative; z-index:1; }
+        .cake-title {
+            color: rgba(255,210,160,.9); font-size: 13px; letter-spacing: 6px;
+            font-weight: 300; margin-bottom: 30px;
+        }
+        .cake-text {
+            background: linear-gradient(90deg, #FFD700, #FFB88C, #E63946, #FFB88C, #FFD700);
+            background-size: 300% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+            font-size: 22px; letter-spacing: 4px; font-weight: 400; margin-top: 28px;
+        }
+        .cake-sub {
+            color:rgba(255,255,255,.4); font-size:12px; margin-top:12px; letter-spacing:2px;
+            animation: pulse 2.5s infinite;
+        }
+
+        /* ---- 蛋糕本体 ---- */
+        .cake-wrapper { position:relative; display:inline-block; }
+        .cake-body { position:relative; }
+        .cake-plate {
+            width:280px; height:16px;
+            background: linear-gradient(180deg, #f0f0f0, #ccc);
+            border-radius: 0 0 8px 8px;
+            margin: 6px auto 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,.25);
+        }
+        .cake-base {
+            width:240px; height:54px;
+            background: linear-gradient(180deg, #FFE8C8, #F5C09A);
+            border-radius: 6px; margin: 0 auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,.2);
+            position: relative; overflow: hidden;
+        }
+        .cake-base::before {
+            content:'Happy Birthday';
+            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+            font-size:11px; color:rgba(180,100,60,.6); letter-spacing:2px;
+        }
+        .cake-base::after {
+            content:''; position:absolute; bottom:-5px; left:6px; right:6px; height:8px;
+            background: linear-gradient(180deg,#F5C09A,#E0A070);
+            border-radius: 0 0 4px 4px;
+        }
+        .cake-deco {
+            position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+            display:flex; gap:6px;
+        }
+        .cake-deco span {
+            width:24px; height:18px;
+            background: radial-gradient(ellipse at center, #FFB88C, #DE6262);
+            border-radius: 0 0 12px 12px; opacity:.85;
+        }
+        .cake-mid {
+            width:195px; height:64px;
+            background: linear-gradient(180deg, #FFF4E8, #FFE8D0);
+            border-radius: 4px; margin: -8px auto 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,.1);
+            position: relative;
+        }
+        .cake-mid::after {
+            content:''; position:absolute; bottom:-4px; left:5px; right:5px; height:6px;
+            background: linear-gradient(180deg, #FFB88C, #E8A070);
+            border-radius: 0 0 3px 3px;
+        }
+        /* 奶油滴落 */
+        .drip-row { position:absolute; top:0; left:0; right:0; }
+        .drip {
+            position:absolute; background:#FFFAF5;
+            border-radius: 0 0 6px 6px; top:-2px;
+        }
+        .cake-top {
+            width:155px; height:58px;
+            background: linear-gradient(180deg,#FFFCFA,#FFF4E8);
+            border-radius: 4px; margin: -8px auto 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+            position: relative;
+        }
+        .cake-top::after {
+            content:''; position:absolute; bottom:-3px; left:4px; right:4px; height:5px;
+            background: #DE6262; border-radius: 0 0 2px 2px;
+        }
+        .cream-swirl {
+            position:absolute; top:-20px; left:50%; transform:translateX(-50%);
+            width:85px; height:32px;
+            background: radial-gradient(ellipse at 35% 35%,#FFFCFA,#FFF0E0);
+            border-radius:50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+        }
+        .cream-swirl::before {
+            content:''; position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+            width:32px; height:22px;
+            background: radial-gradient(ellipse,#FFFCFA,#FFE8D0);
+            border-radius:50%;
+        }
+        .cream-swirl::after {
+            content:''; position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+            width:16px; height:14px;
+            background: radial-gradient(ellipse,#FFFCFA,#FFECD0);
+            border-radius:50%;
+        }
+        /* 蜡烛 — 4根均匀居中排列在 .cake-top(155px宽)上 */
+        .candle-row {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+            transform: translateY(-100%);
+            padding-bottom: 0;
+        }
+        .candle {
+            display: inline-block; width: 9px; height: 38px;
+            background: linear-gradient(180deg, #fff 0%, #FFE8B0 100%);
+            border-radius: 3px 3px 0 0;
+            position: relative; flex-shrink: 0;
+        }
+        /* 蜡芯 */
+        .candle::before {
+            content:''; position:absolute; top:-4px; left:50%;
+            transform: translateX(-50%);
+            width:2px; height:7px;
+            background: #555; border-radius:1px;
+        }
+        /* 火焰 */
+        @keyframes flicker {
+            0%  { transform:translateX(-50%) scaleX(.85) scaleY(.8) rotate(-3deg); opacity:.85; }
+            100%{ transform:translateX(-50%) scaleX(1.1) scaleY(1.05) rotate(3deg); opacity:1; }
+        }
+        .candle::after {
+            content:''; position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+            width:14px; height:20px; border-radius: 50% 50% 30% 30%;
+            background: radial-gradient(ellipse at 40% 60%, #fff 0%, #FFD700 40%, #FF8C00 80%);
+            animation: flicker .13s infinite alternate;
+            filter: drop-shadow(0 0 4px rgba(255,200,50,.7));
+        }
+        .candle:nth-child(1)::after{ animation-delay:.00s; }
+        .candle:nth-child(2)::after{ animation-delay:.05s; }
+        .candle:nth-child(3)::after{ animation-delay:.10s; }
+        .candle:nth-child(4)::after{ animation-delay:.07s; }
+
+        /* ===== 场景3: 照片相册 ===== */
+        #scene-photos {
+            background: linear-gradient(160deg, #fff5f0 0%, #ffe8d8 40%, #fff0e8 100%);
+            z-index: 30;
+            overflow-y: auto;
+            display: block;
+            -webkit-overflow-scrolling: touch;
+        }
+        #scene-photos.active { display: block; }
+        #petal-canvas {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            pointer-events: none; z-index: 31;
+            opacity: 0; transition: opacity 1s;
+        }
+        #scene-photos.active ~ #petal-canvas,
+        #petal-canvas.show { opacity: 1; }
+
+        /* ===== 场景3.5: 跳动文字 ===== */
+        #scene-words {
+            background: radial-gradient(ellipse at center, #2d1b3d 0%, #1a1a2e 60%, #0d0d1a 100%);
+            z-index: 35;
+        }
+        #scene-words canvas { position:absolute; top:0; left:0; width:100%; height:100%; }
+        #words-ribbon { z-index:1; }
+        #words-text  { z-index:2; }
+        #words-fw    { z-index:3; pointer-events:none; }
+        .words-badge {
+            position:absolute; bottom: 80px; z-index:10;
+            color:rgba(255,255,255,.7); font-size:15px; letter-spacing:5px;
+            animation: pulse 2s infinite; text-align:center;
+            cursor: pointer;
+        }
+        .words-badge::before {
+            content:''; display:block; width:1px; height:28px;
+            background:rgba(255,255,255,.25); margin:0 auto 12px;
+        }
+
+        .photos-inner {
+            padding: 50px 20px 60px;
+            max-width: 520px; margin: 0 auto;
+            min-height: 100vh;
+        }
+        .photos-header {
+            text-align: center; margin-bottom: 28px;
+        }
+        .photos-title {
+            color: var(--primary); font-size: 26px;
+            font-weight: 300; letter-spacing: 4px;
+            animation: fadeInUp .8s ease both;
+        }
+        .photos-emoji {
+            font-size: 28px; display:block; margin-bottom:6px;
+            animation: fadeInUp .6s ease both;
+        }
+        .photos-sub {
+            color: #c09070; font-size: 12px; margin-top:8px;
+            letter-spacing: 2px;
+            animation: fadeInUp 1s ease both;
+        }
+
+        /* --- 照片网格展示 --- */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            animation: fadeInUp .9s ease both;
+        }
+
+        .photo-card {
+            background: #fff;
+            border-radius: 4px;
+            padding: 8px 8px 28px 8px;
+            box-shadow: 0 3px 15px rgba(200,100,80,.1), 0 1px 4px rgba(0,0,0,.08);
+            cursor: pointer;
+            transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease;
+            position: relative;
+            opacity: 0;
+        }
+        #scene-photos.active .photo-card {
+            animation: cardAppear .6s ease forwards;
+        }
+        #scene-photos.active .photo-card:nth-child(1){ animation-delay:.1s; }
+        #scene-photos.active .photo-card:nth-child(2){ animation-delay:.2s; }
+        #scene-photos.active .photo-card:nth-child(3){ animation-delay:.3s; }
+        #scene-photos.active .photo-card:nth-child(4){ animation-delay:.4s; }
+        #scene-photos.active .photo-card:nth-child(5){ animation-delay:.5s; }
+        #scene-photos.active .photo-card:nth-child(6){ animation-delay:.6s; }
+        #scene-photos.active .photo-card:nth-child(7){ animation-delay:.7s; }
+        #scene-photos.active .photo-card:nth-child(8){ animation-delay:.8s; }
+
+        @keyframes cardAppear {
+            from { opacity:0; transform:translateY(20px) scale(.95) rotate(var(--tilt,0deg)); }
+            to   { opacity:1; transform:translateY(0) scale(1) rotate(var(--tilt,0deg)); }
+        }
+
+        .photo-card:nth-child(odd)  { --tilt: -1.5deg; transform:rotate(-1.5deg); }
+        .photo-card:nth-child(even) { --tilt:  1.5deg; transform:rotate(1.5deg); }
+        .photo-card:hover {
+            transform: rotate(0deg) scale(1.06) translateY(-4px) !important;
+            box-shadow: 0 12px 32px rgba(200,100,80,.2), 0 2px 8px rgba(0,0,0,.1);
+            z-index: 10;
+        }
+        .photo-card img {
+            width: 100%; display:block;
+            aspect-ratio: 3/4; object-fit: cover;
+            border-radius: 2px;
+        }
+        .photo-card .photo-label {
+            position: absolute; bottom: 7px; left: 0; right: 0;
+            text-align: center; font-size: 10px; color: #ccc; letter-spacing: 2px;
+        }
+
+        /* 特大图 (第5张跨列) */
+        .photo-card.featured {
+            grid-column: span 2;
+        }
+        .photo-card.featured img {
+            aspect-ratio: 16/9;
+        }
+
+        /* 进入下一场景按钮 */
+        .btn-next-letter {
+            display: block; margin: 28px auto 0;
+            padding: 13px 36px;
+            background: linear-gradient(135deg, #FFB88C, #DE6262);
+            border: none; border-radius: 30px; color: #fff;
+            font-size: 15px; letter-spacing: 3px; cursor: pointer;
+            box-shadow: 0 4px 18px rgba(222,98,98,.35);
+            transition: transform .3s, box-shadow .3s;
+            opacity: 0;
+        }
+        #scene-photos.active .btn-next-letter {
+            animation: fadeInUp 1s ease 1.2s forwards;
+        }
+        .btn-next-letter:hover { transform:scale(1.05); box-shadow:0 6px 24px rgba(222,98,98,.45); }
+
+        /* ===== 照片灯箱 ===== */
+        #photo-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,.88); z-index:500;
+            display: flex; align-items:center; justify-content:center;
+            opacity:0; pointer-events:none;
+            transition: opacity .4s ease;
+            padding: 30px;
+        }
+        #photo-overlay.show { opacity:1; pointer-events:auto; }
+        #overlay-img {
+            max-width: 90vw; max-height: 82vh;
+            border-radius: 4px;
+            box-shadow: 0 10px 50px rgba(0,0,0,.5);
+            transform: scale(.88);
+            transition: transform .45s cubic-bezier(.34,1.56,.64,1);
+        }
+        #photo-overlay.show #overlay-img { transform: scale(1); }
+        .overlay-caption {
+            position: absolute; bottom: 40px; left:0; right:0;
+            text-align: center; color:rgba(255,255,255,.6);
+            font-size: 13px; letter-spacing: 3px;
+        }
+        .overlay-close {
+            position:absolute; top:24px; right:28px;
+            color:#fff; font-size:32px; cursor:pointer;
+            opacity:.65; transition:opacity .3s;
+            width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+        }
+        .overlay-close:hover { opacity:1; }
+        .overlay-nav {
+            position:absolute; top:50%; transform:translateY(-50%);
+            color:rgba(255,255,255,.6); font-size:32px; cursor:pointer;
+            padding: 20px; transition:color .3s; background:transparent; border:none;
+        }
+        .overlay-nav:hover { color:rgba(255,255,255,1); }
+        #overlay-prev { left:10px; }
+        #overlay-next { right:10px; }
+
+        /* ===== 场景4: 信件 ===== */
+        #scene-letter {
+            background: linear-gradient(160deg, #fff9f5 0%, #fff0e6 100%);
+            z-index: 40; overflow-y:auto; display:block;
+            -webkit-overflow-scrolling: touch;
+        }
+        #scene-letter.active { display:block; }
+
+        .letter-inner {
+            padding: 50px 24px 80px;
+            max-width: 480px; margin: 0 auto;
+        }
+        .letter-icon {
+            text-align:center; font-size:36px; margin-bottom:10px;
+            animation: float 3s ease infinite;
+        }
+        .letter-title {
+            text-align:center; color:var(--primary); font-size:22px;
+            font-weight:300; letter-spacing:4px; margin-bottom:28px;
+        }
+        .letter-paper {
+            background: #fff;
+            padding: 32px 26px;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(220,100,80,.08), 0 1px 4px rgba(0,0,0,.04);
+            border-top: 4px solid var(--primary);
+            position: relative;
+        }
+        .letter-paper::before {
+            content:''; position:absolute; top:0; right:0;
+            width:0; height:0;
+            border-style:solid; border-width:0 28px 28px 0;
+            border-color:transparent var(--cream) transparent transparent;
+        }
+        .letter-lines {
+            background-image: repeating-linear-gradient(transparent, transparent 28px, #f5e8e0 28px, #f5e8e0 29px);
+            position:absolute; top:42px; left:26px; right:26px; bottom:26px; border-radius:0 0 8px 8px;
+            pointer-events:none;
+        }
+        #letter-content {
+            font-size: 15px; line-height: 2.05;
+            color: #554444; white-space:pre-wrap;
+            position:relative; z-index:1; min-height:200px;
+        }
+        .letter-cursor {
+            display:inline-block; width:2px; height:1.1em;
+            background: var(--primary); vertical-align:middle;
+            animation: pulse .8s infinite;
+        }
+        .letter-ending {
+            text-align:center; color:var(--primary); font-size:15px;
+            margin-top:36px; letter-spacing:3px;
+            opacity:0; transition:opacity 1.2s;
+        }
+        .letter-ending.show { opacity:1; }
+
+        .btn-letter-end {
+            display:block; margin:28px auto 0;
+            padding: 13px 36px;
+            background: linear-gradient(135deg, #FFB88C, #DE6262);
+            border:none; border-radius:30px; color:#fff;
+            font-size:15px; letter-spacing:3px; cursor:pointer;
+            box-shadow: 0 4px 18px rgba(222,98,98,.35);
+            opacity:0; transition:opacity 1.2s, transform .3s;
+        }
+        .btn-letter-end.show { opacity:1; }
+        .btn-letter-end:hover { transform:scale(1.05); }
+
+        /* ===== 结尾庆典 ===== */
+        #scene-finale {
+            background: radial-gradient(ellipse at center, #2d1b3d, #1a1a2e);
+            z-index:50;
+        }
+        #finale-canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; }
+        .finale-content {
+            position:relative; z-index:1; text-align:center;
+            padding: 20px;
+        }
+        .finale-title {
+            background: linear-gradient(90deg, #FFD700, #FFB88C, #FF6B9D, #FFB88C, #FFD700);
+            background-size:300% auto;
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            animation: shimmer 3s linear infinite;
+            font-size: 32px; letter-spacing: 5px; font-weight: 400;
+            margin-bottom:16px;
+        }
+        .finale-sub {
+            color:rgba(255,255,255,.65); font-size:14px; letter-spacing:3px;
+            margin-bottom:32px;
+        }
+        .finale-emojis {
+            font-size: 34px; letter-spacing:8px; display:block;
+            animation: float 2s ease infinite;
+            margin-bottom: 24px;
+        }
+        .btn-replay {
+            padding: 12px 30px;
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 30px; color:rgba(255,255,255,.8);
+            font-size: 14px; letter-spacing:3px; cursor:pointer;
+            transition: background .3s, transform .3s;
+        }
+        .btn-replay:hover { background:rgba(255,255,255,.2); transform:scale(1.05); }
+
+        /* ===== 进度指示器 ===== */
+        #progress-bar {
+            position:fixed; bottom:0; left:0; right:0; height:3px;
+            background:rgba(255,255,255,.12); z-index:998;
+        }
+        #progress-fill {
+            height:100%; background:linear-gradient(90deg,#FFB88C,#E63946);
+            transition:width 1s ease; width:0%;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width:460px) {
+            .cake-base { width:190px; height:46px; }
+            .cake-mid { width:155px; height:52px; }
+            .cake-top { width:120px; height:48px; }
+            .cake-plate { width:220px; }
+            .candle-row { gap:14px; }
+            .photo-gallery { gap:10px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== 进度条 ========== -->
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- ========== 场景1: 欢迎首页 ========== -->
+<div id="scene-welcome" class="scene active">
+    <canvas id="ribbon-canvas"></canvas>
+    <canvas id="text-canvas"></canvas>
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="welcome-badge">
+        <div class="welcome-badge-main">FOR MY DEAREST MOM</div>
+        <span class="welcome-badge-heart">❤</span>
+    </div>
+    <div class="welcome-hint">点击屏幕，开启惊喜</div>
+</div>
+
+<!-- ========== 场景2: 生日蛋糕 ========== -->
+<div id="scene-cake" class="scene">
+    <canvas id="wish-canvas"></canvas>
+    <div class="cake-container">
+        <div class="cake-wrapper">
+            <div class="cake-body">
+                <div class="cake-top">
+                    <div class="cream-swirl"></div>
+                    <div class="drip-row">
+                        <span class="drip" style="left:12px;width:11px;height:20px;"></span>
+                        <span class="drip" style="left:36px;width:13px;height:26px;"></span>
+                        <span class="drip" style="left:62px;width:10px;height:16px;"></span>
+                        <span class="drip" style="left:88px;width:12px;height:22px;"></span>
+                        <span class="drip" style="left:112px;width:10px;height:18px;"></span>
+                    </div>
+                    <div class="candle-row">
+                        <div class="candle"></div>
+                        <div class="candle"></div>
+                        <div class="candle"></div>
+                        <div class="candle"></div>
+                    </div>
+                </div>
+                <div class="cake-mid"></div>
+                <div class="cake-base">
+                    <div class="cake-deco">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="cake-plate"></div>
+        </div>
+        <div class="cake-text">妈妈，生日快乐 🎂</div>
+        <div class="cake-title" style="margin-bottom:0;margin-top:16px;">— 亲爱的妈妈 —</div>
+        <div class="cake-sub" id="cake-sub">— 点击屏幕，许下心愿 —</div>
+    </div>
+</div>
+
+<!-- ========== 场景3: 照片相册 ========== -->
+<div id="scene-photos" class="scene">
+    <div class="photos-inner">
+        <div class="photos-header">
+            <span class="photos-emoji">📸</span>
+            <h2 class="photos-title">时光的礼物</h2>
+            <p class="photos-sub">—— 点击照片放大查看 ——</p>
+        </div>
+
+        <div class="photo-gallery" id="photo-gallery">
+            <div class="photo-card" data-idx="0">
+                <img src="images/photo1.jpg" alt="照片1">
+                <div class="photo-label">✦ 珍贵回忆 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="1">
+                <img src="images/photo2.jpg" alt="照片2">
+                <div class="photo-label">✦ 美好时光 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="2">
+                <img src="images/photo3.jpg" alt="照片3">
+                <div class="photo-label">✦ 温暖瞬间 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="3">
+                <img src="images/photo4.jpg" alt="照片4">
+                <div class="photo-label">✦ 岁月流年 ✦</div>
+            </div>
+            <div class="photo-card featured" data-idx="4">
+                <img src="images/photo5.jpg" alt="照片5">
+                <div class="photo-label">✦ 最美的笑容 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="5">
+                <img src="images/photo6.jpg" alt="照片6">
+                <div class="photo-label">✦ 幸福时刻 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="6">
+                <img src="images/photo7.jpg" alt="照片7">
+                <div class="photo-label">✦ 爱的印记 ✦</div>
+            </div>
+            <div class="photo-card" data-idx="7">
+                <img src="images/photo8.jpg" alt="照片8">
+                <div class="photo-label">✦ 永恒记忆 ✦</div>
+            </div>
+        </div>
+
+        <button class="btn-next-letter" id="btn-go-letter" onclick="switchScene('photos','words')">
+            ✨ 感受惊喜
+        </button>
+    </div>
+</div>
+
+<!-- ========== 花瓣背景 canvas（浮在相册上方）========== -->
+<canvas id="petal-canvas"></canvas>
+
+<!-- ========== 场景3.5: 跳动文字 ========== -->
+<div id="scene-words" class="scene">
+    <canvas id="words-ribbon"></canvas>
+    <canvas id="words-text"></canvas>
+    <canvas id="words-fw"></canvas>
+    <div class="words-badge" id="words-hint">点击继续</div>
+</div>
+
+<!-- ========== 照片灯箱 ========== -->
+<div id="photo-overlay">
+    <span class="overlay-close" id="overlay-close">&times;</span>
+    <button class="overlay-nav" id="overlay-prev">&#8249;</button>
+    <img id="overlay-img" src="" alt="放大照片">
+    <button class="overlay-nav" id="overlay-next">&#8250;</button>
+    <div class="overlay-caption" id="overlay-caption"></div>
+</div>
+
+<!-- ========== 场景4: 信件 ========== -->
+<div id="scene-letter" class="scene">
+    <div class="letter-inner">
+        <div class="letter-icon">💌</div>
+        <h2 class="letter-title">一封给你的信</h2>
+        <div class="letter-paper">
+            <div class="letter-lines"></div>
+            <div id="letter-content" class="letter-content"></div>
+        </div>
+        <div class="letter-ending" id="letter-ending">❤ 永远爱你的孩子，敬上 ❤</div>
+        <button class="btn-letter-end" id="btn-end">✨ 点击送给妈妈</button>
+    </div>
+</div>
+
+<!-- ========== 场景5: 结尾庆典 ========== -->
+<div id="scene-finale" class="scene">
+    <canvas id="finale-canvas"></canvas>
+    <div class="finale-content">
+        <span class="finale-emojis">🎂 🌸 🎀 🌹 💝</span>
+        <div class="finale-title">妈妈，生日快乐</div>
+        <div class="finale-sub">愿你岁岁平安，年年幸福</div>
+        <div class="finale-sub" style="font-size:12px;opacity:.5;margin-top:-16px;">健康·快乐·美丽</div>
+        <button class="btn-replay" onclick="location.reload()">🔄 再次欣赏</button>
+    </div>
+</div>
+
+<!-- ========== 背景音乐 ========== -->
+<audio id="bgm" src="music/生日祝福歌.mp3" loop autoplay></audio>
+
+<script>
+// ======================== 全局状态 ========================
+let currentScene = 'welcome';
+let typed = false;
+const SCENES = ['welcome','cake','photos','letter','finale'];
+const PROGRESS = { welcome:0, cake:25, photos:50, letter:75, finale:100 };
+
+const bgm = document.getElementById('bgm');
+let isPlaying = false;
+
+function setProgress(scene) {
+    document.getElementById('progress-fill').style.width = PROGRESS[scene] + '%';
+}
+
+// ======================== 音乐（默认播放，不可关闭）========================
+function tryPlay() {
+    bgm.play().then(() => { isPlaying = true; }).catch(() => {});
+}
+document.body.addEventListener('click', function once() {
+    if (!isPlaying) tryPlay();
+}, { once: true });
+document.body.addEventListener('touchstart', function once() {
+    if (!isPlaying) tryPlay();
+}, { once: true });
+// 页面加载即尝试播放
+tryPlay();
+
+// ======================== 场景切换 ========================
+function switchScene(from, to) {
+    const f = document.getElementById('scene-' + from);
+    const t = document.getElementById('scene-' + to);
+    if (!f || !t) return;
+    f.style.opacity = '0';
+    f.style.pointerEvents = 'none';
+    setTimeout(() => {
+        f.classList.remove('active');
+        t.classList.add('active');
+        t.style.opacity = '';
+        currentScene = to;
+        setProgress(to);
+        if (to === 'letter')  startTypewriter();
+        if (to === 'cake')    setupWishCanvas();
+        if (to === 'finale')  startFinale();
+        if (to === 'words')   startWordsScene();
+        if (to === 'photos')  { setTimeout(startPetals, 400); }
+        if (from === 'photos') stopPetals();
+    }, 600);
+}
+
+// ======================== 场景1: 欢迎粒子 ========================
+(function () {
+    const rC = document.getElementById('ribbon-canvas'), rX = rC.getContext('2d');
+    const tC = document.getElementById('text-canvas'),   tX = tC.getContext('2d');
+    const fC = document.getElementById('fireworks-canvas'), fX = fC.getContext('2d');
+    let W, H;
+
+    function resize() {
+        W = window.innerWidth; H = window.innerHeight;
+        [rC, tC, fC].forEach(c => { c.width = W; c.height = H; });
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // ---- 彩带 ----
+    const ribbons = [];
+    class Ribbon {
+        constructor() { this.reset(); this.y = Math.random() * H; }
+        reset() {
+            this.x = Math.random() * W; this.y = -50;
+            this.amp = 25 + Math.random() * 60; this.freq = .004 + Math.random() * .012;
+            this.speed = .5 + Math.random() * 1.4; this.width = 1.5 + Math.random() * 2.5;
+            this.hue = [340, 25, 50, 280][Math.floor(Math.random() * 4)];
+            this.alpha = .2 + Math.random() * .35;
+            this.len = 180 + Math.random() * 380;
+        }
+        update() {
+            this.y += this.speed;
+            if (this.y > H + 60) this.reset();
+        }
+        draw() {
+            rX.beginPath();
+            for (let i = 0; i < this.len; i += 7) {
+                const px = this.x + Math.sin((this.y + i) * this.freq) * this.amp;
+                const py = this.y + i;
+                i === 0 ? rX.moveTo(px, py) : rX.lineTo(px, py);
+            }
+            rX.strokeStyle = `hsla(${this.hue},75%,68%,${this.alpha})`;
+            rX.lineWidth = this.width; rX.stroke();
+        }
+    }
+    for (let i = 0; i < 12; i++) ribbons.push(new Ribbon());
+    (function loop() { rX.clearRect(0,0,W,H); ribbons.forEach(r => { r.update(); r.draw(); }); requestAnimationFrame(loop); })();
+
+    // ---- 粒子文字 ----
+    const dots = []; const gap = 6; const maxDots = 1000;
+    const phrases = ['妈妈', '生日快乐', '妈妈，生日快乐', 'MOM ❤', '岁岁平安'];
+    let pIdx = 0;
+    const offC = document.createElement('canvas'), oX = offC.getContext('2d');
+
+    function getDots(text) {
+        offC.width = W; offC.height = H;
+        oX.clearRect(0, 0, W, H);
+        oX.fillStyle = 'white';
+        const fs = Math.min(W / (text.length * 1.7), 110);
+        oX.font = `bold ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        oX.textAlign = 'center'; oX.textBaseline = 'middle';
+        oX.fillText(text, W / 2, H / 2);
+        const d = oX.getImageData(0, 0, W, H).data;
+        const r = [];
+        for (let y = 0; y < H; y += gap) for (let x = 0; x < W; x += gap)
+            if (d[(y * W + x) * 4 + 3] > 120) r.push({ x, y });
+        return r;
+    }
+
+    let tDots = getDots('妈妈，生日快乐');
+
+    function initDots() {
+        dots.length = 0;
+        const n = Math.min(Math.max(tDots.length, 250), maxDots);
+        for (let i = 0; i < n; i++) dots.push({
+            x: Math.random() * W, y: Math.random() * H,
+            tx: 0, ty: 0,
+            size: 2 + Math.random() * 3.5,
+            hue: Math.random() < .5 ? 340 + Math.random() * 30 : 20 + Math.random() * 25,
+            alpha: .55 + Math.random() * .45,
+            vx: 0, vy: 0
+        });
+    }
+    initDots();
+
+    function assign() {
+        const used = new Set();
+        dots.forEach(d => {
+            if (!tDots.length) { d.tx = Math.random() * W; d.ty = Math.random() * H; return; }
+            let best = null, bd = Infinity;
+            for (let i = 0; i < tDots.length; i++) {
+                if (used.has(i)) continue;
+                const dist = Math.hypot(d.x - tDots[i].x, d.y - tDots[i].y);
+                if (dist < bd) { bd = dist; best = i; }
+            }
+            if (best !== null) { used.add(best); d.tx = tDots[best].x; d.ty = tDots[best].y; }
+            else { d.tx = Math.random() * W; d.ty = Math.random() * H; }
+        });
+    }
+    assign();
+
+    function scatter() { dots.forEach(d => { d.tx = Math.random() * W; d.ty = Math.random() * H; }); }
+    setInterval(() => {
+        pIdx = (pIdx + 1) % phrases.length;
+        tDots = getDots(phrases[pIdx]);
+        tDots.length ? assign() : scatter();
+    }, 2400);
+
+    (function drawParticles() {
+        tX.clearRect(0, 0, W, H);
+        dots.forEach(d => {
+            d.x += (d.tx - d.x) * .07; d.y += (d.ty - d.y) * .07;
+            d.x += d.vx; d.y += d.vy; d.vx *= .94; d.vy *= .94;
+            tX.beginPath(); tX.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+            tX.fillStyle = `hsla(${d.hue},85%,72%,${d.alpha})`; tX.fill();
+            tX.beginPath(); tX.arc(d.x, d.y, d.size * 2.8, 0, Math.PI * 2);
+            tX.fillStyle = `hsla(${d.hue},85%,72%,${d.alpha * .1})`; tX.fill();
+        });
+        requestAnimationFrame(drawParticles);
+    })();
+
+    // ---- 烟花 ----
+    const sparks = [];
+    class Spark {
+        constructor(x, y, h) {
+            const a = Math.random() * Math.PI * 2, s = 2.5 + Math.random() * 7;
+            Object.assign(this, { x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, h, alpha:1, life:1,
+                decay:.008 + .018*Math.random(), size:1.2 + Math.random()*2.2 });
+        }
+        update() { this.x += this.vx; this.y += this.vy; this.vy += .05; this.life -= this.decay; this.alpha = this.life; }
+        draw() {
+            fX.beginPath(); fX.arc(this.x, this.y, this.size, 0, Math.PI*2);
+            fX.fillStyle = `hsla(${this.h},100%,68%,${this.alpha})`; fX.fill();
+        }
+    }
+    function burst(x, y, h) {
+        h = h || Math.random() * 360;
+        for (let i = 0; i < 55; i++) sparks.push(new Spark(x, y, h));
+    }
+    (function drawSparks() {
+        fX.clearRect(0, 0, W, H);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            sparks[i].update();
+            if (sparks[i].life <= 0) { sparks.splice(i, 1); continue; }
+            sparks[i].draw();
+        }
+        requestAnimationFrame(drawSparks);
+    })();
+
+    // ---- 点击切换 ----
+    document.getElementById('scene-welcome').addEventListener('click', function (e) {
+        burst(e.clientX, e.clientY, 340);
+        burst(W / 2, H / 2, 25);
+        burst(W * .7, H * .3, 55);
+        dots.forEach(d => {
+            d.vx += (Math.random() - .5) * 6;
+            d.vy += (Math.random() - .5) * 6;
+        });
+        this.style.pointerEvents = 'none';
+        setTimeout(() => switchScene('welcome', 'cake'), 750);
+    });
+})();
+
+// ======================== 场景2: 蛋糕 ========================
+function setupWishCanvas() {
+    const c = document.getElementById('wish-canvas'), x = c.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    c.width = W; c.height = H;
+    const stars = [];
+    class Star {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * W; this.y = Math.random() * H;
+            this.size = .4 + Math.random() * 2.2; this.alpha = .15 + Math.random() * .5;
+            this.speed = .002 + Math.random() * .007; this.phase = Math.random() * Math.PI * 2;
+        }
+        update() { this.phase += this.speed; }
+        draw() {
+            x.beginPath(); x.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            const a = this.alpha * (.5 + .5 * Math.sin(this.phase));
+            x.fillStyle = `rgba(255,210,150,${a})`; x.fill();
+        }
+    }
+    for (let i = 0; i < 80; i++) stars.push(new Star());
+    (function loop() {
+        x.clearRect(0, 0, W, H);
+        stars.forEach(s => { s.update(); s.draw(); });
+        requestAnimationFrame(loop);
+    })();
+
+    let wished = false;
+    document.getElementById('scene-cake').addEventListener('click', function (e) {
+        if (wished) return;
+        wished = true;
+        const cx = e.clientX || W / 2, cy = e.clientY || H / 2;
+        for (let i = 0; i < 80; i++) {
+            const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 9;
+            const p = { x: cx, y: cy, vx: Math.cos(a)*s, vy: Math.sin(a)*s - 2, life: 1, decay: .009 + .014*Math.random(), size: 2+Math.random()*3.5 };
+            (function anim() {
+                p.x += p.vx; p.y += p.vy; p.vy += .07; p.life -= p.decay;
+                if (p.life <= 0) return;
+                x.beginPath(); x.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                x.fillStyle = `rgba(255,215,80,${p.life})`; x.fill();
+                requestAnimationFrame(anim);
+            })();
+        }
+        document.getElementById('cake-sub').textContent = '✨ 愿望已许下，愿妈妈幸福美满 ✨';
+        setTimeout(() => switchScene('cake', 'photos'), 3200);
+    });
+}
+
+// ======================== 场景3: 照片灯箱 ========================
+const photoSrcs = [
+    'images/photo1.jpg','images/photo2.jpg','images/photo3.jpg','images/photo4.jpg',
+    'images/photo5.jpg','images/photo6.jpg','images/photo7.jpg','images/photo8.jpg'
+];
+const photoCaptions = [
+    '珍贵回忆','美好时光','温暖瞬间','岁月流年',
+    '最美的笑容','幸福时刻','爱的印记','永恒记忆'
+];
+let currentPhotoIdx = 0;
+
+document.getElementById('photo-gallery').addEventListener('click', e => {
+    const card = e.target.closest('.photo-card');
+    if (!card) return;
+    const idx = parseInt(card.dataset.idx);
+    openOverlay(idx);
+});
+
+function openOverlay(idx) {
+    currentPhotoIdx = idx;
+    const overlay = document.getElementById('photo-overlay');
+    document.getElementById('overlay-img').src = photoSrcs[idx];
+    document.getElementById('overlay-caption').textContent = '✦ ' + photoCaptions[idx] + ' ✦';
+    overlay.classList.add('show');
+}
+
+document.getElementById('overlay-close').addEventListener('click', () => {
+    document.getElementById('photo-overlay').classList.remove('show');
+});
+document.getElementById('photo-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) document.getElementById('photo-overlay').classList.remove('show');
+});
+document.getElementById('overlay-prev').addEventListener('click', e => {
+    e.stopPropagation();
+    currentPhotoIdx = (currentPhotoIdx - 1 + photoSrcs.length) % photoSrcs.length;
+    document.getElementById('overlay-img').src = photoSrcs[currentPhotoIdx];
+    document.getElementById('overlay-caption').textContent = '✦ ' + photoCaptions[currentPhotoIdx] + ' ✦';
+});
+document.getElementById('overlay-next').addEventListener('click', e => {
+    e.stopPropagation();
+    currentPhotoIdx = (currentPhotoIdx + 1) % photoSrcs.length;
+    document.getElementById('overlay-img').src = photoSrcs[currentPhotoIdx];
+    document.getElementById('overlay-caption').textContent = '✦ ' + photoCaptions[currentPhotoIdx] + ' ✦';
+});
+
+// ======================== 场景4: 信件打字机 ========================
+function startTypewriter() {
+    if (typed) return;
+    typed = true;
+    const el = document.getElementById('letter-content');
+    el.innerHTML = '';
+    const text = `亲爱的妈妈：
+
+生日快乐！
+
+时间过得真快，小时候是你牵着我的手看世界，如今换我陪在你身旁为你遮风挡雨。
+
+在这个特别的日子里，我最想对你说一声谢谢。谢谢你的包容与理解，谢谢那些你默默为我操劳的日日夜夜。
+
+你总是把最好的留给我，今天，我想把最美的祝福送给你：
+
+愿你未来的每一天，都如今天这般被爱包围；愿岁月温柔相待，健康平安，笑口常开。
+
+无论我走多远，你永远是我心里最温暖的港湾。
+
+这份惊喜，是我对你爱的证明。`;
+
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'letter-cursor';
+    el.appendChild(cursor);
+
+    function type() {
+        if (i < text.length) {
+            cursor.insertAdjacentText('beforebegin', text.charAt(i));
+            i++;
+            setTimeout(type, text.charAt(i - 1) === '\n' ? 300 : 62);
+        } else {
+            cursor.remove();
+            setTimeout(() => {
+                document.getElementById('letter-ending').classList.add('show');
+                document.getElementById('btn-end').classList.add('show');
+            }, 600);
+        }
+    }
+    type();
+}
+
+document.getElementById('btn-end').addEventListener('click', function () {
+    this.textContent = '🎉 妈妈一定会喜欢的！';
+    this.style.background = 'linear-gradient(135deg,#F4A261,#E63946)';
+    for (let i = 0; i < 18; i++) {
+        const el = document.createElement('span');
+        el.textContent = ['🎂','🌸','✨','🎀','💝','🌹','🎈','🎊'][Math.floor(Math.random() * 8)];
+        el.style.cssText = `position:fixed;left:${8+Math.random()*84}%;top:${8+Math.random()*84}%;font-size:${14+Math.random()*26}px;z-index:300;pointer-events:none;animation:emojiRain 2s ease forwards;`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+    }
+    setTimeout(() => switchScene('letter', 'finale'), 2000);
+});
+const s1 = document.createElement('style');
+s1.textContent = `@keyframes emojiRain{0%{opacity:0;transform:translateY(30px) scale(0) rotate(-20deg);}50%{opacity:1;transform:translateY(-30px) scale(1.3) rotate(10deg);}100%{opacity:0;transform:translateY(-80px) scale(0.7) rotate(30deg);}}`;
+document.head.appendChild(s1);
+
+// ======================== 花瓣粒子 (照片页背景) ========================
+let petalRAF = null;
+function startPetals() {
+    const pc = document.getElementById('petal-canvas');
+    pc.style.opacity = '1';
+    let W = window.innerWidth, H = window.innerHeight;
+    pc.width = W; pc.height = H;
+    const ctx = pc.getContext('2d');
+    const petals = [];
+    const colors = ['#FFB7C5','#FFD9E8','#FF8FAB','#FFC2D4','#FFDDE8','#FFE4EC','#FFB3CC','#FFA0C0'];
+    class Petal {
+        reset(fresh) {
+            this.x = Math.random() * W;
+            this.y = fresh ? -20 - Math.random() * 80 : Math.random() * H;
+            this.r = 5 + Math.random() * 8;
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+            this.alpha = 0.35 + Math.random() * 0.45;
+            this.vx = -0.4 + Math.random() * 0.8;
+            this.vy = 0.5 + Math.random() * 1.2;
+            this.angle = Math.random() * Math.PI * 2;
+            this.spin = (Math.random() - 0.5) * 0.06;
+            this.sway = 0.4 + Math.random() * 0.8;
+            this.swayOff = Math.random() * Math.PI * 2;
+            this.t = 0;
+        }
+        constructor() { this.reset(false); }
+        update() {
+            this.t += 0.018;
+            this.x += this.vx + Math.sin(this.t * this.sway + this.swayOff) * 0.5;
+            this.y += this.vy;
+            this.angle += this.spin;
+            if (this.y > H + 20) this.reset(true);
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.globalAlpha = this.alpha;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, this.r, this.r * 0.55, 0, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+    for (let i = 0; i < 45; i++) petals.push(new Petal());
+    function loop() {
+        ctx.clearRect(0, 0, W, H);
+        petals.forEach(p => { p.update(); p.draw(); });
+        petalRAF = requestAnimationFrame(loop);
+    }
+    loop();
+}
+function stopPetals() {
+    if (petalRAF) { cancelAnimationFrame(petalRAF); petalRAF = null; }
+    const pc = document.getElementById('petal-canvas');
+    pc.style.opacity = '0';
+}
+
+// ======================== 场景3.5: 跳动文字 (粒子) ========================
+function startWordsScene() {
+    const rC = document.getElementById('words-ribbon'), rX = rC.getContext('2d');
+    const tC = document.getElementById('words-text'),   tX = tC.getContext('2d');
+    const fC = document.getElementById('words-fw'),     fX = fC.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    [rC, tC, fC].forEach(c => { c.width = W; c.height = H; });
+
+    // ---- 彩带 (同首页) ----
+    const ribbons = [];
+    class WRibbon {
+        constructor() { this.reset(); this.y = Math.random() * H; }
+        reset() {
+            this.x = Math.random() * W; this.y = -50;
+            this.amp = 22 + Math.random() * 55; this.freq = .004 + Math.random() * .01;
+            this.speed = .5 + Math.random() * 1.3; this.width = 1.5 + Math.random() * 2.5;
+            this.hue = [340,25,50,280,200][Math.floor(Math.random()*5)];
+            this.alpha = .18 + Math.random() * .3;
+            this.len = 180 + Math.random() * 360;
+        }
+        update() { this.y += this.speed; if (this.y > H+60) this.reset(); }
+        draw() {
+            const beatPulse = 1 + Math.sin(beatR*1.2 + this.hue*0.01) * 0.3;
+            rX.beginPath();
+            for (let i=0; i<this.len; i+=7) {
+                const px = this.x + Math.sin((this.y+i)*this.freq)*this.amp*beatPulse;
+                const py = this.y + i;
+                i===0 ? rX.moveTo(px,py) : rX.lineTo(px,py);
+            }
+            rX.strokeStyle=`hsla(${this.hue},75%,${65+beatPulse*8}%,${this.alpha*beatPulse})`;
+            rX.lineWidth=this.width*beatPulse; rX.stroke();
+        }
+    }
+    for (let i=0; i<16; i++) ribbons.push(new WRibbon());
+    let ribbonRunning = true;
+    let beatR = 0;
+    (function loopR() { if(!ribbonRunning) return; beatR+=0.05; rX.fillStyle='rgba(13,13,26,0.12)'; rX.fillRect(0,0,W,H); ribbons.forEach(r=>{r.update();r.draw();}); requestAnimationFrame(loopR); })();
+
+    // ---- 粒子文字（律动增强版）----
+    const gap = 6, maxDots = 1200;
+    const phrases = ['感谢有你','妈妈辛苦了','爱你','健康快乐','岁岁平安','永远爱你'];
+    let pIdx = 0;
+    const dots = [];
+    const offC = document.createElement('canvas'), oX = offC.getContext('2d');
+    offC.width = W; offC.height = H;
+
+    function getDots(text) {
+        offC.width = W; offC.height = H;
+        oX.clearRect(0,0,W,H);
+        oX.fillStyle = 'white';
+        const fs = Math.min(W/(text.length*1.7), 110);
+        oX.font = `bold ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        oX.textAlign='center'; oX.textBaseline='middle';
+        oX.fillText(text, W/2, H/2);
+        const d = oX.getImageData(0,0,W,H).data;
+        const r = [];
+        for (let y=0; y<H; y+=gap) for (let x=0; x<W; x+=gap)
+            if (d[(y*W+x)*4+3]>120) r.push({x,y});
+        return r;
+    }
+    let tDots = getDots(phrases[0]);
+
+    const n = Math.min(Math.max(tDots.length, 300), maxDots);
+    for (let i=0; i<n; i++) dots.push({
+        x: Math.random()*W, y: Math.random()*H,
+        tx:0, ty:0,
+        ox:0, oy:0,
+        size: 1.2 + Math.random()*1.8,
+        baseHue: [340,25,50,280,200,55][Math.floor(Math.random()*6)] + Math.random()*20,
+        hue: 0,
+        alpha: .45 + Math.random()*.35,
+        vx:0, vy:0,
+        phase: Math.random()*Math.PI*2,
+        phase2: Math.random()*Math.PI*2,
+        burst: 0
+    });
+
+    function assign() {
+        const used = new Set();
+        dots.forEach(d => {
+            if (!tDots.length){ d.tx=Math.random()*W; d.ty=Math.random()*H; d.ox=d.tx; d.oy=d.ty; return; }
+            let best=null, bd=Infinity;
+            for (let i=0; i<tDots.length; i++){
+                if(used.has(i)) continue;
+                const dist=Math.hypot(d.x-tDots[i].x, d.y-tDots[i].y);
+                if(dist<bd){bd=dist;best=i;}
+            }
+            if(best!==null){used.add(best);d.tx=tDots[best].x;d.ty=tDots[best].y;d.ox=d.tx;d.oy=d.ty;}
+            else {d.tx=Math.random()*W;d.ty=Math.random()*H;d.ox=d.tx;d.oy=d.ty;}
+        });
+    }
+    assign();
+
+    // 全局律动时钟
+    let beat = 0;
+    let globalBurst = 0;  // 切换时的全局爆发
+
+    function triggerBurst() {
+        globalBurst = 1;
+        dots.forEach(d => {
+            d.burst = 1;
+            d.vx += (Math.random()-.5) * 6;
+            d.vy += (Math.random()-.5) * 6;
+        });
+    }
+
+    const interval = setInterval(() => {
+        pIdx = (pIdx+1) % phrases.length;
+        tDots = getDots(phrases[pIdx]);
+        tDots.length ? assign() : dots.forEach(d=>{d.tx=Math.random()*W;d.ty=Math.random()*H;d.ox=d.tx;d.oy=d.ty;});
+        triggerBurst();
+    }, 1000);
+
+    let particleRunning = true;
+    (function loopP() {
+        if(!particleRunning) return;
+        beat += 0.05;
+        globalBurst *= 0.92;
+        // 拖尾余晖（加快消退避免过曝）
+        tX.fillStyle = 'rgba(13,13,26,0.28)';
+        tX.fillRect(0,0,W,H);
+        tX.globalCompositeOperation = 'lighter';
+
+        // 第一遍：画临近连线
+        tX.lineWidth = 0.4;
+        for (let i=0; i<dots.length; i++) {
+            const a = dots[i];
+            for (let j=i+1; j<Math.min(i+5, dots.length); j++) {
+                const b = dots[j];
+                const dx=a.x-b.x, dy=a.y-b.y;
+                const dist2 = dx*dx+dy*dy;
+                if (dist2 < 600) {
+                    const op = (1 - dist2/600) * 0.06 * a.alpha;
+                    tX.strokeStyle = `hsla(${a.hue},75%,62%,${op})`;
+                    tX.beginPath();
+                    tX.moveTo(a.x,a.y); tX.lineTo(b.x,b.y);
+                    tX.stroke();
+                }
+            }
+        }
+
+        // 第二遍：画粒子（脉动+波浪+色相流动）
+        dots.forEach(d => {
+            // 脉动呼吸（小幅）
+            const pulse = 1 + Math.sin(beat*2 + d.phase) * 0.15;
+            // 波浪偏移（更小幅度）
+            const waveX = Math.sin(beat*1.5 + d.phase2) * 1.8;
+            const waveY = Math.cos(beat*1.8 + d.phase2) * 1.5;
+            d.tx = d.ox + waveX;
+            d.ty = d.oy + waveY;
+            // 弹簧追目标
+            d.x += (d.tx-d.x)*.08; d.y += (d.ty-d.y)*.08;
+            d.x += d.vx; d.y += d.vy; d.vx*=.90; d.vy*=.90;
+            // 色相流动
+            d.hue = d.baseHue + Math.sin(beat*0.6 + d.phase) * 20;
+            // 爆发衰减
+            d.burst *= 0.88;
+            const sz = d.size * pulse * (1 + d.burst*0.5);
+
+            // 核心粒子（实心，清晰可辨）
+            tX.beginPath(); tX.arc(d.x,d.y,sz,0,Math.PI*2);
+            tX.fillStyle=`hsla(${d.hue},80%,65%,${d.alpha})`; tX.fill();
+            // 光晕（缩小，淡雅不抢戏）
+            tX.beginPath(); tX.arc(d.x,d.y,sz*1.6,0,Math.PI*2);
+            tX.fillStyle=`hsla(${d.hue},80%,65%,${d.alpha*.04})`; tX.fill();
+        });
+        tX.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(loopP);
+    })();
+
+    // ---- 烟花 ----
+    const sparks=[];
+    class WSpark {
+        constructor(x,y,h) {
+            const a=Math.random()*Math.PI*2, s=2+Math.random()*7;
+            Object.assign(this,{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,h,life:1,decay:.009+.018*Math.random(),size:1+Math.random()*2.2});
+        }
+        update(){this.x+=this.vx;this.y+=this.vy;this.vy+=.05;this.life-=this.decay;}
+        draw(){fX.beginPath();fX.arc(this.x,this.y,this.size,0,Math.PI*2);fX.fillStyle=`hsla(${this.h},100%,68%,${this.life})`;fX.fill();}
+    }
+    function wBurst(x,y,h){ h=h||Math.random()*360; for(let i=0;i<50;i++) sparks.push(new WSpark(x,y,h)); }
+
+    let fwRunning=true;
+    // 自动随机烟花
+    let autoFW = setInterval(()=>{
+        wBurst(W*.2+Math.random()*W*.6, H*.1+Math.random()*H*.6, Math.random()*360);
+    }, 1600);
+
+    (function loopF(){
+        if(!fwRunning) return;
+        fX.clearRect(0,0,W,H);
+        for(let i=sparks.length-1;i>=0;i--){
+            sparks[i].update();
+            if(sparks[i].life<=0){sparks.splice(i,1);continue;}
+            sparks[i].draw();
+        }
+        requestAnimationFrame(loopF);
+    })();
+
+    // ---- 自动进入信件（不可跳过）----
+    const hint = document.getElementById('words-hint');
+    hint.textContent = '欣赏中…';
+    hint.style.pointerEvents = 'none';
+    // 等所有短语轮播两轮后自动进入信件
+    const totalPhrases = phrases.length;
+    let cycleCount = 0;
+    const autoAdvance = setInterval(() => {
+        cycleCount++;
+        // 两轮后自动切换
+        if (cycleCount >= totalPhrases * 2) {
+            clearInterval(autoAdvance);
+            clearInterval(interval);
+            clearInterval(autoFW);
+            ribbonRunning=false; particleRunning=false; fwRunning=false;
+            // 最终烟花爆发
+            wBurst(W/2, H/2, 340); wBurst(W*.3, H*.4, 55); wBurst(W*.7, H*.3, 25);
+            dots.forEach(d=>{ d.vx+=(Math.random()-.5)*7; d.vy+=(Math.random()-.5)*7; });
+            setTimeout(()=> switchScene('words','letter'), 1200);
+        }
+    }, 1000);
+}
+function startFinale() {
+    const c = document.getElementById('finale-canvas'), ctx = c.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    c.width = W; c.height = H;
+    const sparks = [];
+
+    class FinSpark {
+        constructor(x, y, h) {
+            const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 8;
+            Object.assign(this, { x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, h, life:1,
+                decay:.007 + .015*Math.random(), size:1.5 + Math.random()*2.5 });
+        }
+        update() { this.x+=this.vx; this.y+=this.vy; this.vy+=.06; this.life-=this.decay; }
+        draw() {
+            ctx.beginPath(); ctx.arc(this.x, this.y, this.size*this.life, 0, Math.PI*2);
+            ctx.fillStyle = `hsla(${this.h},100%,70%,${this.life})`; ctx.fill();
+        }
+    }
+
+    let t = 0;
+    (function loop() {
+        ctx.clearRect(0, 0, W, H);
+        t++;
+        if (t % 25 === 0) {
+            const x = Math.random() * W, y = Math.random() * H * .7;
+            const h = Math.random() * 360;
+            for (let i = 0; i < 60; i++) sparks.push(new FinSpark(x, y, h));
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            sparks[i].update();
+            if (sparks[i].life <= 0) { sparks.splice(i, 1); continue; }
+            sparks[i].draw();
+        }
+        requestAnimationFrame(loop);
+    })();
+}
+
+// ======================== 键盘快捷键 ========================
+document.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        if (currentScene === 'welcome') document.getElementById('scene-welcome').click();
+        else if (currentScene === 'cake' && !document.getElementById('scene-cake').querySelector('[data-wished]')) {
+            document.getElementById('scene-cake').click();
+        }
+    }
+    if (e.key === 'Escape') {
+        document.getElementById('photo-overlay').classList.remove('show');
+    }
+    if (e.key === 'ArrowLeft' && document.getElementById('photo-overlay').classList.contains('show')) {
+        document.getElementById('overlay-prev').click();
+    }
+    if (e.key === 'ArrowRight' && document.getElementById('photo-overlay').classList.contains('show')) {
+        document.getElementById('overlay-next').click();
+    }
+});
+</script>
+</body>
+</html>
